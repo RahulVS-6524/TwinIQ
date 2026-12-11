@@ -409,7 +409,7 @@ export default function TargetPlanner({
             <div className="planner-input-group">
               <label className="input-label">Current Revenue (Run-Rate)</label>
               <div className="currency-input-wrapper">
-                <span className="currency-symbol">₹</span>
+                <span className="currency-symbol">{({ INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "د.إ", CAD: "C$", AUD: "A$", SGD: "S$", JPY: "¥", SAR: "﷼" })[business?.reportingCurrency || "INR"] || (business?.reportingCurrency || "INR")}</span>
                 <input
                   type="number"
                   className="planner-input"
@@ -458,7 +458,7 @@ export default function TargetPlanner({
             <div className="planner-input-group">
               <label className="input-label">Customer Acquisition Cost (CAC)</label>
               <div className="currency-input-wrapper">
-                <span className="currency-symbol">₹</span>
+                <span className="currency-symbol">{({ INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "د.إ", CAD: "C$", AUD: "A$", SGD: "S$", JPY: "¥", SAR: "﷼" })[business?.reportingCurrency || "INR"] || (business?.reportingCurrency || "INR")}</span>
                 <input
                   type="number"
                   className="planner-input"
@@ -515,7 +515,7 @@ export default function TargetPlanner({
             <div className="planner-input-group">
               <label className="input-label">Target Revenue</label>
               <div className="currency-input-wrapper">
-                <span className="currency-symbol">₹</span>
+                <span className="currency-symbol">{({ INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "د.إ", CAD: "C$", AUD: "A$", SGD: "S$", JPY: "¥", SAR: "﷼" })[business?.reportingCurrency || "INR"] || (business?.reportingCurrency || "INR")}</span>
                 <input
                   type="number"
                   className="planner-input highlight"

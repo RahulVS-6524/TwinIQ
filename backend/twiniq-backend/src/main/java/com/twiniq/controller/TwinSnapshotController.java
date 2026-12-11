@@ -33,6 +33,18 @@ public class TwinSnapshotController {
         }
     }
 
+    @PostMapping("/import")
+    public ResponseEntity<?> importMetricSeries(
+            @PathVariable Long businessId,
+            @RequestBody List<java.util.Map<String, Object>> rows) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(twinSnapshotService.importMetricSeries(businessId, rows));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
     @GetMapping
     public ResponseEntity<List<TwinSnapshotResponse>> getSnapshots(
             @PathVariable Long businessId) {

@@ -7,12 +7,17 @@ echo       TwinIQ - Living Cognitive Business Twin
 echo ==========================================
 echo.
 
-echo [1/2] Starting Backend...
+echo [1/3] Starting Python Cognitive ML Engine...
+start "TwinIQ ML Engine" powershell -NoExit -ExecutionPolicy Bypass -Command "Set-Location '%~dp0ai-engine'; Write-Host 'TwinIQ ML Engine starting on port 8000...' -ForegroundColor Magenta; python -m uvicorn main:app --host 0.0.0.0 --port 8000"
+
+timeout /t 2 /nobreak >nul
+
+echo [2/3] Starting Backend...
 start "TwinIQ Backend" powershell -NoExit -ExecutionPolicy Bypass -Command "Set-Location '%~dp0backend\twiniq-backend'; Write-Host 'TwinIQ Backend starting...' -ForegroundColor Cyan; .\mvnw.cmd spring-boot:run"
 
 timeout /t 3 /nobreak >nul
 
-echo [2/2] Starting Frontend...
+echo [3/3] Starting Frontend...
 start "TwinIQ Frontend" powershell -NoExit -ExecutionPolicy Bypass -Command "Set-Location '%~dp0frontend'; Write-Host 'TwinIQ Frontend starting...' -ForegroundColor Green; npm run dev"
 
 echo.

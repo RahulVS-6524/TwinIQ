@@ -14,6 +14,10 @@ import DnaConstellation from "./components/DnaConstellation";
 import TwinIqCompanion from "./components/TwinIqCompanion";
 import TargetPlanner from "./components/TargetPlanner";
 import EnterpriseRiskRadar from "./components/EnterpriseRiskRadar";
+import ModelTrainingStudio from "./components/ModelTrainingStudio";
+import DecisionMemoryView from "./components/DecisionMemoryView";
+import GlobalFinanceHub from "./components/GlobalFinanceHub";
+import { formatMoney, formatCompactMoney, cleanCurrencyText } from "./utils/currency";
 import {
   DashboardIcon,
   DnaIcon,
@@ -45,30 +49,14 @@ import {
   AuditIcon,
   TargetIcon,
   SpeakerIcon,
+  BrainIcon,
 } from "./Icons";
 import { API_BASE } from "./config/api";
 
-const cleanText = (str) => (str ? String(str).replace(/\$/g, "₹") : "");
+const cleanText = cleanCurrencyText;
 
-const inrWholeFormatter = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
-const inrDecimalFormatter = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-const formatCurrency = (val) => {
-  if (val == null) return "-";
-  const num = parseFloat(val);
-  if (isNaN(num)) return "-";
-  return (num % 1 === 0 ? inrWholeFormatter : inrDecimalFormatter).format(num);
-};
+const formatCurrency = (val, currencyCode = "INR", locale = null) =>
+  formatMoney(val, currencyCode, locale);
 
 const formatPct = (val) =>
   val != null ? `${parseFloat(val).toFixed(1)}%` : "-";
@@ -125,7 +113,7 @@ const buildSyntheticDashboard = (b, d, snaps, scens, sims, recs, decs, outs, evo
         title: "Annual Run-Rate Revenue",
         currentValue: currRev,
         previousValue: prevRev,
-        unit: "INR",
+        unit: b?.reportingCurrency || "INR",
         deltaFormatted: `${revDelta >= 0 ? "+" : ""}${revPct.toFixed(1)}%`,
         trend: revDelta > 0 ? "UP" : revDelta < 0 ? "DOWN" : "STABLE",
         favorable: revDelta >= 0,
@@ -155,8 +143,8 @@ const buildSyntheticDashboard = (b, d, snaps, scens, sims, recs, decs, outs, evo
         title: "Customer Acquisition Cost",
         currentValue: currCac,
         previousValue: prevCac,
-        unit: "INR",
-        deltaFormatted: `${currCac <= prevCac ? "-" : "+"}${formatCurrency(Math.abs(currCac - prevCac))}`,
+        unit: b?.reportingCurrency || "INR",
+        deltaFormatted: `${currCac <= prevCac ? "-" : "+"}${formatCurrency(Math.abs(currCac - prevCac), b?.reportingCurrency || "INR", b?.currencyDisplayLocale)}`,
         trend: currCac < prevCac ? "DOWN" : currCac > prevCac ? "UP" : "STABLE",
         favorable: currCac <= prevCac,
       },
@@ -214,8 +202,79 @@ const buildSyntheticDashboard = (b, d, snaps, scens, sims, recs, decs, outs, evo
   };
 };
 
+const DEFAULT_DEMO_BUSINESSES = [
+  {
+    id: 1,
+    businessName: "Rahul Demo Business",
+    businessCode: "BIZ001",
+    industry: "Enterprise Retail & SaaS",
+    country: "India",
+    primaryOperatingCurrency: "INR",
+    reportingCurrency: "INR",
+    supportedCurrencies: "INR,USD,EUR,GBP,AED",
+    currencyDisplayLocale: "en-IN",
+  },
+  {
+    id: 2,
+    businessName: "TwinIQ North America Inc.",
+    businessCode: "TWIN-US",
+    industry: "B2B Cloud SaaS",
+    country: "United States",
+    primaryOperatingCurrency: "USD",
+    reportingCurrency: "USD",
+    supportedCurrencies: "USD,CAD,EUR,GBP",
+    currencyDisplayLocale: "en-US",
+  },
+  {
+    id: 3,
+    businessName: "Apex Europe GmbH",
+    businessCode: "APEX-EU",
+    industry: "FinTech & Analytics",
+    country: "Germany",
+    primaryOperatingCurrency: "EUR",
+    reportingCurrency: "EUR",
+    supportedCurrencies: "EUR,GBP,USD,CHF",
+    currencyDisplayLocale: "de-DE",
+  },
+  {
+    id: 4,
+    businessName: "Sterling UK Digital Ltd",
+    businessCode: "STRL-UK",
+    industry: "E-Commerce",
+    country: "United Kingdom",
+    primaryOperatingCurrency: "GBP",
+    reportingCurrency: "GBP",
+    supportedCurrencies: "GBP,EUR,USD",
+    currencyDisplayLocale: "en-GB",
+  },
+];
+
+const buildDemoDnaForBusiness = (biz) => {
+  const rc = biz?.reportingCurrency || "INR";
+  const presets = {
+    INR: { rev: 2573125, margin: 24.3, ret: 84.5, cac: 850, eff: 82.0, growth: 14.5, risk: 28, cs: 78 },
+    USD: { rev: 320000, margin: 28.5, ret: 88.2, cac: 420, eff: 86.0, growth: 19.2, risk: 24, cs: 84 },
+    EUR: { rev: 265000, margin: 25.1, ret: 86.0, cac: 390, eff: 84.5, growth: 16.0, risk: 26, cs: 81 },
+    GBP: { rev: 215000, margin: 23.8, ret: 83.4, cac: 350, eff: 80.5, growth: 13.8, risk: 29, cs: 77 },
+    AED: { rev: 940000, margin: 27.0, ret: 85.0, cac: 1100, eff: 83.0, growth: 17.5, risk: 25, cs: 80 },
+    JPY: { rev: 46500000, margin: 22.4, ret: 89.5, cac: 48000, eff: 87.0, growth: 11.4, risk: 21, cs: 83 },
+  };
+  const p = presets[rc] || presets.USD;
+  return {
+    id: biz?.id || 1,
+    revenue: p.rev,
+    profitMargin: p.margin,
+    customerRetention: p.ret,
+    customerAcquisitionCost: p.cac,
+    operationalEfficiency: p.eff,
+    growthRate: p.growth,
+    riskLevel: p.risk,
+    competitiveStrength: p.cs,
+  };
+};
+
 export default function App() {
-  const [businesses, setBusinesses] = useState([]);
+  const [businesses, setBusinesses] = useState(DEFAULT_DEMO_BUSINESSES);
 
   // Theme state: Universal Cinematic Obsidian
   const [theme, setTheme] = useState(() => {
@@ -267,7 +326,8 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = localStorage.getItem("twiniq_user");
-      return saved ? JSON.parse(saved) : defaultDemoUser;
+      const parsed = saved ? JSON.parse(saved) : null;
+      return parsed || defaultDemoUser;
     } catch (e) {
       return defaultDemoUser;
     }
@@ -280,9 +340,8 @@ export default function App() {
   const [showCsvModal, setShowCsvModal] = useState(false);
 
   // Experience Mode: 'cinematic' (Hatom-inspired Interactive Journey) vs 'command' (Executive Command Center)
-  const [experienceMode, setExperienceMode] = useState(() => {
-    return localStorage.getItem("twiniq_exp_mode") || "cinematic";
-  });
+  // Always open on the Cinematic Experience page when the website link is opened
+  const [experienceMode, setExperienceMode] = useState("cinematic");
 
   const switchExperienceMode = (mode) => {
     setExperienceMode(mode);
@@ -310,6 +369,7 @@ export default function App() {
     setToken(null);
     setCurrentUser(null);
     setActiveTab("dashboard");
+    setExperienceMode("command");
   };
 
   // Silent automatic session bootstrap on mount
@@ -381,7 +441,20 @@ export default function App() {
 
   // Data states
   const [dashboardData, setDashboardData] = useState(null);
-  const [business, setBusiness] = useState(null);
+  const [business, setBusiness] = useState(
+    () => DEFAULT_DEMO_BUSINESSES.find((b) => b.id === selectedBusinessId) || DEFAULT_DEMO_BUSINESSES[0]
+  );
+  const [showNewBizModal, setShowNewBizModal] = useState(false);
+  const [newBizForm, setNewBizForm] = useState({
+    businessName: "",
+    businessCode: "",
+    industry: "Enterprise SaaS",
+    country: "United States",
+    primaryOperatingCurrency: "USD",
+    reportingCurrency: "USD",
+  });
+  const activeCurrency = business?.reportingCurrency || dashboardData?.reportingCurrency || "INR";
+  const formatCurrency = (val) => formatMoney(val, activeCurrency, business?.currencyDisplayLocale);
   const [dna, setDna] = useState(null);
   const [dnaHistory, setDnaHistory] = useState([]);
   const [snapshots, setSnapshots] = useState([]);
@@ -467,39 +540,125 @@ export default function App() {
   };
 
   const handleSelectBusiness = (bId) => {
-    setSelectedBusinessId(bId);
-    localStorage.setItem("twiniq_selectedBusinessId", bId);
+    const numId = Number(bId);
+    if (!numId || isNaN(numId)) return;
+    setSelectedBusinessId(numId);
+    localStorage.setItem("twiniq_selectedBusinessId", String(numId));
+    const matched = businesses.find((b) => b.id === numId);
+    if (matched) {
+      setBusiness(matched);
+      flashMessage(`Switched active business to ${matched.businessName} (${matched.reportingCurrency || "INR"})`);
+    }
   };
 
-  // Load initial business list
+  const handleCreateNewBusiness = async (e) => {
+    e.preventDefault();
+    const name = newBizForm.businessName.trim();
+    if (!name) return;
+    const code = (newBizForm.businessCode || name.replace(/[^A-Za-z0-9]/g, "").slice(0, 6) + "-" + Math.floor(100 + Math.random() * 900)).toUpperCase();
+    const payload = {
+      businessName: name,
+      businessCode: code,
+      industry: newBizForm.industry || "Enterprise SaaS",
+      country: newBizForm.country || "United States",
+      primaryOperatingCurrency: newBizForm.primaryOperatingCurrency || "USD",
+      reportingCurrency: newBizForm.reportingCurrency || "USD",
+      supportedCurrencies: "INR,USD,EUR,GBP,AED,CAD,AUD,SGD,JPY,SAR",
+    };
+
+    try {
+      const res = await authFetch(`${API_BASE}/businesses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setBusinesses((prev) => [...prev.filter((b) => b.id !== created.id), created]);
+        setCurrentUser((prev) => {
+          if (!prev) return prev;
+          const updatedIds = Array.from(new Set([...(prev.accessibleBusinessIds || []), created.id]));
+          const next = { ...prev, accessibleBusinessIds: updatedIds };
+          localStorage.setItem("twiniq_user", JSON.stringify(next));
+          return next;
+        });
+        setShowNewBizModal(false);
+        setNewBizForm({ businessName: "", businessCode: "", industry: "Enterprise SaaS", country: "United States", primaryOperatingCurrency: "USD", reportingCurrency: "USD" });
+        setSelectedBusinessId(created.id);
+        localStorage.setItem("twiniq_selectedBusinessId", String(created.id));
+        setBusiness(created);
+        flashMessage(`Created business "${created.businessName}" (${created.reportingCurrency || payload.reportingCurrency})`);
+        return;
+      }
+    } catch (err) {
+      console.warn("Creating business in local standalone workspace:", err);
+    }
+
+    // Standalone/offline creation fallback so selector always works cleanly
+    const nextId = Math.max(0, ...businesses.map((b) => b.id || 0)) + 1;
+    const localBiz = { id: nextId, ...payload };
+    setBusinesses((prev) => [...prev, localBiz]);
+    setShowNewBizModal(false);
+    setNewBizForm({ businessName: "", businessCode: "", industry: "Enterprise SaaS", country: "United States", primaryOperatingCurrency: "USD", reportingCurrency: "USD" });
+    setSelectedBusinessId(localBiz.id);
+    localStorage.setItem("twiniq_selectedBusinessId", String(localBiz.id));
+    setBusiness(localBiz);
+    flashMessage(`Created business "${localBiz.businessName}" (${localBiz.reportingCurrency})`);
+  };
+
+  // Load initial business list (falls back cleanly to DEFAULT_DEMO_BUSINESSES when backend is unavailable)
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      setBusinesses(DEFAULT_DEMO_BUSINESSES);
+      return;
+    }
     authFetch(`${API_BASE}/businesses`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to load businesses");
+        const ct = res.headers.get("content-type") || "";
+        if (!res.ok || !ct.includes("application/json")) {
+          throw new Error("Non-JSON or unavailable businesses endpoint");
+        }
         return res.json();
       })
       .then((data) => {
-        const list = Array.isArray(data) ? data : [data];
-        setBusinesses(list);
-        if (list.length > 0 && !list.some((b) => b.id === selectedBusinessId)) {
-          handleSelectBusiness(list[0].id);
+        const list = (Array.isArray(data) ? data : [data]).filter(Boolean);
+        if (list.length > 0) {
+          setBusinesses(list);
+          if (!list.some((b) => b.id === selectedBusinessId)) {
+            handleSelectBusiness(list[0].id);
+          } else {
+            const cur = list.find((b) => b.id === selectedBusinessId);
+            if (cur) setBusiness(cur);
+          }
         }
       })
-      .catch((err) => console.error("Error fetching businesses:", err));
+      .catch((err) => {
+        console.warn("Backend businesses fetch unavailable, preserving active business list:", err);
+      });
   }, [token]);
 
   // Fetch all business modules whenever selected business changes
   useEffect(() => {
-    if (!token || !selectedBusinessId) return;
+    if (!selectedBusinessId) return;
+    if (!token) {
+      const localBiz = businesses.find((b) => b.id === selectedBusinessId) || businesses[0];
+      if (localBiz) {
+        setBusiness(localBiz);
+        const demoDna = buildDemoDnaForBusiness(localBiz);
+        setDna(demoDna);
+        setDashboardData(buildSyntheticDashboard(localBiz, demoDna, [], [], [], [], [], [], []));
+      }
+      return;
+    }
     refreshAllData(selectedBusinessId);
   }, [selectedBusinessId, token]);
 
   const refreshAllData = async (bId) => {
     setLoading(true);
     setError("");
+    const localFallbackBiz = businesses.find((b) => b.id === bId) || business || DEFAULT_DEMO_BUSINESSES[0];
     try {
-      let bData = null;
+      let bData = localFallbackBiz;
       let dData = null;
       let snapData = [];
       let scData = [];
@@ -538,21 +697,27 @@ export default function App() {
 
       if (bRes && bRes.ok) {
         bData = await bRes.json();
-        setBusiness(bData);
       }
+      setBusiness(bData);
 
       if (dnaRes && dnaRes.ok) {
         dData = await dnaRes.json();
-        setDna(dData);
+      } else {
+        dData = buildDemoDnaForBusiness(bData);
       }
+      setDna(dData);
 
       if (histRes && histRes.ok) {
         setDnaHistory(await histRes.json());
+      } else {
+        setDnaHistory([]);
       }
 
       if (snapRes && snapRes.ok) {
         snapData = await snapRes.json();
         setSnapshots(snapData);
+      } else {
+        setSnapshots([]);
       }
 
       if (scenRes && scenRes.ok) {
@@ -561,41 +726,56 @@ export default function App() {
         if (scData.length >= 2 && compareIds.length === 0) {
           setCompareIds([scData[0].id, scData[1].id]);
         }
+      } else {
+        setScenarios([]);
       }
 
       if (simRes && simRes.ok) {
         simData = await simRes.json();
         setSimulations(simData);
-        if (simData.length > 0 && !selectedSimulation) {
+        if (simData.length > 0) {
           setSelectedSimulation(simData[0]);
+        } else {
+          setSelectedSimulation(null);
         }
+      } else {
+        setSimulations([]);
+        setSelectedSimulation(null);
       }
 
       if (recRes && recRes.ok) {
         recData = await recRes.json();
         setRecommendations(recData);
+      } else {
+        setRecommendations([]);
       }
 
       if (decRes && decRes.ok) {
         decData = await decRes.json();
         setDecisions(decData);
+      } else {
+        setDecisions([]);
       }
 
       if (outRes && outRes.ok) {
         outData = await outRes.json();
         setOutcomes(outData);
+      } else {
+        setOutcomes([]);
       }
 
       if (evoRes && evoRes.ok) {
         evoData = await evoRes.json();
         setEvolutions(evoData);
+      } else {
+        setEvolutions([]);
       }
 
       // Fetch dashboard endpoint or synthesize gracefully
       if (dashRes && dashRes.ok) {
         setDashboardData(await dashRes.json());
       } else {
-        // Graceful client-side synthesis if backend has not been restarted yet
+        // Graceful client-side synthesis if backend has not been started or is unavailable
         const synth = buildSyntheticDashboard(
           bData,
           dData,
@@ -611,7 +791,10 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to fetch some TwinIQ modules.");
+      const demoDna = buildDemoDnaForBusiness(localFallbackBiz);
+      setBusiness(localFallbackBiz);
+      setDna(demoDna);
+      setDashboardData(buildSyntheticDashboard(localFallbackBiz, demoDna, [], [], [], [], [], [], []));
     } finally {
       setLoading(false);
     }
@@ -1044,15 +1227,123 @@ export default function App() {
     }, 350);
   };
 
-  if (!currentUser) {
-    return (
-      <LoginView
-        onLoginSuccess={handleLoginSuccess}
-        theme={theme}
-        toggleTheme={toggleTheme}
-      />
-    );
-  }
+  const renderNewBizModal = () =>
+    showNewBizModal ? (
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(2, 6, 23, 0.78)",
+          backdropFilter: "blur(6px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 9999,
+          padding: "16px",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "460px",
+            background: "#0F172A",
+            border: "1px solid rgba(148, 163, 184, 0.25)",
+            borderRadius: "16px",
+            padding: "22px",
+            color: "#F8FAFC",
+            boxShadow: "0 20px 50px rgba(0,0,0,0.6)",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+            <h3 style={{ margin: 0, fontSize: "17px" }}>🏢 Register Global Business Tenant</h3>
+            <button
+              type="button"
+              onClick={() => setShowNewBizModal(false)}
+              style={{ background: "transparent", border: "none", color: "#94A3B8", fontSize: "18px", cursor: "pointer" }}
+            >
+              ✕
+            </button>
+          </div>
+          <form onSubmit={handleCreateNewBusiness} style={{ display: "grid", gap: "10px" }}>
+            <div>
+              <label style={{ fontSize: "12px", color: "#94A3B8" }}>Business Name</label>
+              <input
+                className="form-input"
+                placeholder="e.g. Nexus Global Corp"
+                value={newBizForm.businessName}
+                onChange={(e) => setNewBizForm({ ...newBizForm, businessName: e.target.value })}
+                required
+              />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <div>
+                <label style={{ fontSize: "12px", color: "#94A3B8" }}>Business Code</label>
+                <input
+                  className="form-input"
+                  placeholder="e.g. NXS-US"
+                  value={newBizForm.businessCode}
+                  onChange={(e) => setNewBizForm({ ...newBizForm, businessCode: e.target.value })}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", color: "#94A3B8" }}>Industry</label>
+                <input
+                  className="form-input"
+                  value={newBizForm.industry}
+                  onChange={(e) => setNewBizForm({ ...newBizForm, industry: e.target.value })}
+                />
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
+              <div>
+                <label style={{ fontSize: "12px", color: "#94A3B8" }}>Country</label>
+                <select
+                  className="form-input"
+                  value={newBizForm.country}
+                  onChange={(e) => setNewBizForm({ ...newBizForm, country: e.target.value })}
+                >
+                  {["India", "United States", "United Kingdom", "Germany", "UAE", "Canada", "Australia", "Singapore", "Japan", "Saudi Arabia"].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", color: "#94A3B8" }}>Operating</label>
+                <select
+                  className="form-input"
+                  value={newBizForm.primaryOperatingCurrency}
+                  onChange={(e) => setNewBizForm({ ...newBizForm, primaryOperatingCurrency: e.target.value })}
+                >
+                  {["INR", "USD", "EUR", "GBP", "AED", "CAD", "AUD", "SGD", "JPY", "SAR"].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", color: "#94A3B8" }}>Reporting</label>
+                <select
+                  className="form-input"
+                  value={newBizForm.reportingCurrency}
+                  onChange={(e) => setNewBizForm({ ...newBizForm, reportingCurrency: e.target.value })}
+                >
+                  {["INR", "USD", "EUR", "GBP", "AED", "CAD", "AUD", "SGD", "JPY", "SAR"].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "8px" }}>
+              <button type="button" onClick={() => setShowNewBizModal(false)} className="btn-secondary">
+                Cancel
+              </button>
+              <button type="submit" className="btn-primary">
+                Create & Switch Business
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    ) : null;
 
   if (experienceMode === "cinematic") {
     return (
@@ -1103,6 +1394,36 @@ export default function App() {
             >
               Self-Learning Loop
             </button>
+            <button
+              type="button"
+              className="cinematic-nav-link"
+              onClick={() => {
+                switchExperienceMode("command");
+                switchTab("ml-training");
+              }}
+            >
+              ML Training
+            </button>
+            <button
+              type="button"
+              className="cinematic-nav-link"
+              onClick={() => {
+                switchExperienceMode("command");
+                switchTab("memory");
+              }}
+            >
+              Decision Memory
+            </button>
+            <button
+              type="button"
+              className="cinematic-nav-link"
+              onClick={() => {
+                switchExperienceMode("command");
+                switchTab("global-finance");
+              }}
+            >
+              🌍 Global Finance ({activeCurrency})
+            </button>
           </div>
 
           <div className="cinematic-nav-actions">
@@ -1116,22 +1437,26 @@ export default function App() {
               <span>COMMAND CENTER</span>
             </button>
 
-            {businesses.length > 0 && (
-              <div className="cinematic-biz-selector">
-                <select
-                  value={selectedBusinessId}
-                  onChange={(e) => handleSelectBusiness(Number(e.target.value))}
-                >
-                  {businesses
-                    .filter((b) => currentUser?.role === "ROLE_ADMIN" || currentUser?.accessibleBusinessIds?.includes(b.id))
-                    .map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.businessName} ({b.businessCode})
-                      </option>
-                    ))}
-                </select>
-              </div>
-            )}
+            <div className="cinematic-biz-selector">
+              <select
+                value={selectedBusinessId}
+                onChange={(e) => {
+                  if (e.target.value === "__NEW__") {
+                    setShowNewBizModal(true);
+                  } else {
+                    handleSelectBusiness(Number(e.target.value));
+                  }
+                }}
+                aria-label="Select active business"
+              >
+                {(businesses.length > 0 ? businesses : DEFAULT_DEMO_BUSINESSES).map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.businessName} ({b.reportingCurrency || b.businessCode})
+                  </option>
+                ))}
+                <option value="__NEW__">+ Register New Business...</option>
+              </select>
+            </div>
 
             <button
               type="button"
@@ -1142,20 +1467,30 @@ export default function App() {
               {theme === "light" ? <MoonIcon size={16} /> : <SunIcon size={16} />}
             </button>
 
-            <div className="cinematic-user-pill">
-              <span className="cinematic-user-avatar">
-                {currentUser?.fullName?.charAt(0) || currentUser?.username?.charAt(0) || "U"}
-              </span>
-              <span className="cinematic-user-name">{currentUser?.fullName || currentUser?.username}</span>
+            {currentUser ? (
+              <div className="cinematic-user-pill">
+                <span className="cinematic-user-avatar">
+                  {currentUser?.fullName?.charAt(0) || currentUser?.username?.charAt(0) || "U"}
+                </span>
+                <span className="cinematic-user-name">{currentUser?.fullName || currentUser?.username}</span>
+                <button
+                  type="button"
+                  className="cinematic-logout-btn"
+                  onClick={handleLogout}
+                  title="Sign Out"
+                >
+                  <LogoutIcon size={14} />
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                className="cinematic-logout-btn"
-                onClick={handleLogout}
-                title="Sign Out"
+                className="cinematic-command-cta"
+                onClick={() => switchExperienceMode("command")}
               >
-                <LogoutIcon size={14} />
+                <span>Sign In</span>
               </button>
-            </div>
+            )}
           </div>
         </header>
 
@@ -1173,7 +1508,18 @@ export default function App() {
             onEnterCommandCenter={() => switchExperienceMode("command")}
           />
         </main>
+        {renderNewBizModal()}
       </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <LoginView
+        onLoginSuccess={handleLoginSuccess}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
     );
   }
 
@@ -1362,6 +1708,48 @@ export default function App() {
                 </span>
               )}
             </button>
+
+            <button
+              className={`sidebar-item ${activeTab === "ml-training" ? "active" : ""}`}
+              onClick={() => switchTab("ml-training")}
+              title="Real-World Dataset Training & ML Ensemble Studio"
+            >
+              <span className="sidebar-item-icon"><BrainIcon /></span>
+              {!isSidebarCollapsed && <span className="sidebar-item-label">ML Training Studio</span>}
+              {!isSidebarCollapsed && (
+                <span className="sidebar-item-badge" style={{ background: "rgba(16, 185, 129, 0.2)", color: "#34D399" }}>
+                  Real ML
+                </span>
+              )}
+            </button>
+
+            <button
+              className={`sidebar-item ${activeTab === "memory" ? "active" : ""}`}
+              onClick={() => switchTab("memory")}
+              title="Historical Decision Memory, Patterns & Lessons Learned"
+            >
+              <span className="sidebar-item-icon"><AuditIcon /></span>
+              {!isSidebarCollapsed && <span className="sidebar-item-label">Decision Memory</span>}
+              {!isSidebarCollapsed && (
+                <span className="sidebar-item-badge" style={{ background: "rgba(56, 189, 248, 0.2)", color: "#38BDF8" }}>
+                  Recall
+                </span>
+              )}
+            </button>
+
+            <button
+              className={`sidebar-item ${activeTab === "global-finance" ? "active" : ""}`}
+              onClick={() => switchTab("global-finance")}
+              title="Global Multi-Currency Financial Intelligence, FX Rates & Risk Simulator"
+            >
+              <span className="sidebar-item-icon"><MarketIcon /></span>
+              {!isSidebarCollapsed && <span className="sidebar-item-label">Global Finance</span>}
+              {!isSidebarCollapsed && (
+                <span className="sidebar-item-badge" style={{ background: "rgba(16, 185, 129, 0.2)", color: "#34D399" }}>
+                  {activeCurrency}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* SECTION 4: ENTERPRISE COMMAND & INTELLIGENCE */}
@@ -1439,23 +1827,55 @@ export default function App() {
       <div className={`app-main ${isSidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         {/* ENTERPRISE TOPBAR */}
         <header className="app-topbar">
-          <div className="topbar-left">
+          <div className="topbar-left" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <div className="business-selector-badge">
               <BuildingIcon size={16} />
               <select
                 value={selectedBusinessId}
-                onChange={(e) => handleSelectBusiness(Number(e.target.value))}
+                onChange={(e) => {
+                  if (e.target.value === "__NEW__") {
+                    setShowNewBizModal(true);
+                  } else {
+                    handleSelectBusiness(Number(e.target.value));
+                  }
+                }}
+                aria-label="Select active business"
                 className="business-select-control"
               >
-                {businesses
-                  .filter((b) => currentUser?.role === "ROLE_ADMIN" || currentUser?.accessibleBusinessIds?.includes(b.id))
-                  .map((b) => (
-                    <option key={b.id} value={b.id}>
-                      #{b.id} - {b.businessName} ({b.businessCode})
-                    </option>
-                  ))}
+                {(businesses.length > 0 ? businesses : DEFAULT_DEMO_BUSINESSES).map((b) => (
+                  <option key={b.id} value={b.id}>
+                    #{b.id} - {b.businessName} ({b.businessCode} • {b.reportingCurrency || "INR"})
+                  </option>
+                ))}
+                <option value="__NEW__">+ Register New Business...</option>
               </select>
+              <button
+                type="button"
+                onClick={() => setShowNewBizModal(true)}
+                title="Register New Multi-Currency Business"
+                style={{
+                  background: "rgba(99, 102, 241, 0.22)",
+                  border: "1px solid rgba(99, 102, 241, 0.45)",
+                  color: "#A5B4FC",
+                  borderRadius: "6px",
+                  padding: "2px 7px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                +
+              </button>
             </div>
+            <button
+              type="button"
+              onClick={() => switchTab("global-finance")}
+              className="btn-header-action secondary"
+              title="Configure country, operating currency & reporting currency"
+              style={{ fontSize: "12px", padding: "6px 11px" }}
+            >
+              <span>🌍 {business?.country || "India"} • {activeCurrency}</span>
+            </button>
           </div>
 
           <div className="topbar-right">
@@ -1538,6 +1958,34 @@ export default function App() {
                 flashMessage={flashMessage}
               />
             </div>
+          )}
+
+          {/* TAB: ML TRAINING STUDIO */}
+          {activeTab === "ml-training" && (
+            <ModelTrainingStudio authFetch={authFetch} flashMessage={flashMessage} />
+          )}
+
+          {/* TAB: ORGANIZATIONAL DECISION MEMORY */}
+          {activeTab === "memory" && (
+            <DecisionMemoryView
+              businessId={selectedBusinessId}
+              authFetch={authFetch}
+              flashMessage={flashMessage}
+            />
+          )}
+
+          {/* TAB: GLOBAL MULTI-CURRENCY FINANCIAL INTELLIGENCE */}
+          {activeTab === "global-finance" && (
+            <GlobalFinanceHub
+              businessId={selectedBusinessId}
+              business={business}
+              currentUser={currentUser}
+              onBusinessConfigUpdated={(updated) => {
+                setBusiness(updated);
+                setBusinesses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+              }}
+              flashMessage={flashMessage}
+            />
           )}
 
           {/* TAB: STRATEGIC TARGET PLANNER & OUTCOME ENGINE */}
@@ -1782,21 +2230,21 @@ export default function App() {
                     </div>
 
                     <div className="kpi-main-value">
-                      {kpi.unit === "INR"
-                        ? formatCurrency(kpi.currentValue)
-                        : kpi.unit === "PERCENT"
+                      {kpi.unit === "PERCENT"
                         ? formatPct(kpi.currentValue)
-                        : `${kpi.currentValue} / 100`}
+                        : kpi.unit === "SCORE" || kpi.unit === "INDEX"
+                        ? `${kpi.currentValue} / 100`
+                        : formatCurrency(kpi.currentValue)}
                     </div>
 
                     <div className="kpi-baseline-row">
                       <span className="kpi-prev-label">Baseline Snapshot:</span>
                       <span className="kpi-prev-val">
-                        {kpi.unit === "INR"
-                          ? formatCurrency(kpi.previousValue)
-                          : kpi.unit === "PERCENT"
+                        {kpi.unit === "PERCENT"
                           ? formatPct(kpi.previousValue)
-                          : `${kpi.previousValue}`}
+                          : kpi.unit === "SCORE" || kpi.unit === "INDEX"
+                          ? `${kpi.previousValue}`
+                          : formatCurrency(kpi.previousValue)}
                       </span>
                     </div>
                   </div>
@@ -2719,7 +3167,7 @@ export default function App() {
                                   textAnchor="middle"
                                   pointerEvents="none"
                                 >
-                                  ₹{((s.adjustedRevenue || 0) / 100000).toFixed(1)}L
+                                  {formatCompactMoney(s.adjustedRevenue || 0, activeCurrency)}
                                 </text>
                               )}
 
@@ -2944,7 +3392,9 @@ export default function App() {
               {scenarioViewMode === "simulator" && (
                 <div style={{ marginBottom: "24px" }}>
                   <WhatIfSimulator
+                    businessId={selectedBusinessId}
                     dna={dna}
+                    reportingCurrency={activeCurrency}
                     onRunSimulation={async ({ priceChange, marketingChange, demandShock }) => {
                       setScenarioForm({
                         scenarioType: priceChange !== 0 ? "PRICE_CHANGE" : marketingChange !== 0 ? "MARKETING_CHANGE" : "DEMAND_SHOCK",
@@ -4306,7 +4756,7 @@ export default function App() {
 
                     <div className="form-row-2">
                       <div className="form-group">
-                        <label>Actual Revenue Earned (₹)</label>
+                        <label>Actual Revenue Earned ({activeCurrency})</label>
                         <input
                           type="number"
                           step="0.01"
@@ -4346,7 +4796,7 @@ export default function App() {
                       </div>
 
                       <div className="form-group">
-                        <label>Actual Customer Acquisition Cost (₹)</label>
+                        <label>Actual Customer Acquisition Cost ({activeCurrency})</label>
                         <input
                           type="number"
                           step="0.01"
@@ -4967,6 +5417,9 @@ export default function App() {
         }}
         businessId={selectedBusinessId}
       />
+
+      {/* QUICK CREATE MULTI-CURRENCY BUSINESS MODAL */}
+      {renderNewBizModal()}
 
       {/* AURA — COGNITIVE TWIN INTERACTIVE COMPANION (PERSISTENT DOCK) */}
       <TwinIqCompanion

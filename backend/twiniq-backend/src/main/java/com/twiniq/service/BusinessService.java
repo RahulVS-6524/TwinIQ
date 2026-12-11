@@ -34,6 +34,13 @@ public class BusinessService {
         business.setLocation(request.getLocation());
         business.setContactEmail(request.getContactEmail());
         business.setContactPhone(request.getContactPhone());
+        if (request.getCountry() != null) business.setCountry(request.getCountry());
+        if (request.getPrimaryOperatingCurrency() != null) business.setPrimaryOperatingCurrency(request.getPrimaryOperatingCurrency().toUpperCase());
+        if (request.getReportingCurrency() != null) business.setReportingCurrency(request.getReportingCurrency().toUpperCase());
+        if (request.getSupportedCurrencies() != null) business.setSupportedCurrencies(request.getSupportedCurrencies().toUpperCase());
+        if (request.getAccountingPolicy() != null) business.setAccountingPolicy(request.getAccountingPolicy());
+        if (request.getFxTranslationMethod() != null) business.setFxTranslationMethod(request.getFxTranslationMethod());
+        if (request.getCurrencyDisplayLocale() != null) business.setCurrencyDisplayLocale(request.getCurrencyDisplayLocale());
 
         return businessRepository.save(business);
     }

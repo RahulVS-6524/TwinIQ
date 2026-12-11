@@ -105,8 +105,12 @@ public class ScenarioComparisonService {
             }
         }
 
-        String synthesis = "Multi-scenario trade-off evaluation complete across " + items.size() + " options. "
-                + (bestRevId != null ? "Scenario #" + bestRevId + " yields optimal top-line revenue (₹" + maxRev + "). " : "")
+        Business biz = businessRepository.findById(businessId)
+                .orElseThrow(() -> new ResourceNotFoundException("Business not found with id: " + businessId));
+        String curSym = CurrencyFormatUtil.symbolFor(biz.getReportingCurrency());
+
+        String synthesis = "Multi-scenario trade-off evaluation complete across " + items.size() + " options (" + CurrencyFormatUtil.resolveCode(biz.getReportingCurrency()) + "). "
+                + (bestRevId != null ? "Scenario #" + bestRevId + " yields optimal top-line revenue (" + curSym + maxRev + "). " : "")
                 + (bestMarginId != null ? "Scenario #" + bestMarginId + " secures maximum profit margin (" + maxMargin + "%). " : "")
                 + (lowestRiskId != null ? "Scenario #" + lowestRiskId + " provides the safest capital risk profile (" + minRisk + "%)." : "");
 

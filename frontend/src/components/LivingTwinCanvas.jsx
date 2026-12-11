@@ -4,6 +4,7 @@ export default function LivingTwinCanvas({
   width = 800,
   height = 560,
   dna = null,
+  reportingCurrency = "INR",
   morphState = { priceChange: 0, marketingChange: 0, demandShock: 0 },
   interactive = true,
   onNodeClick = null,
@@ -102,7 +103,7 @@ export default function LivingTwinCanvas({
           radius: (26 + Math.sin(time + 1) * 2) * Math.max(0.7, pMod),
           color: "#F59E0B", // Gold / Amber
           glow: "rgba(245, 158, 11, 0.4)",
-          stat: `₹${((revenueVal * pMod) / 100000).toFixed(2)}L`,
+          stat: new Intl.NumberFormat(reportingCurrency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: reportingCurrency || "INR", notation: "compact", maximumFractionDigits: reportingCurrency === "JPY" ? 0 : 2 }).format(revenueVal * pMod),
           tag: pMod > 1 ? `+${((pMod - 1) * 100).toFixed(0)}% Lift` : "Run Rate",
         },
         {
@@ -141,7 +142,7 @@ export default function LivingTwinCanvas({
           radius: (23 + Math.sin(time + 4) * 2) * Math.max(0.7, mMod),
           color: "#EC4899", // Magenta
           glow: "rgba(236, 72, 153, 0.4)",
-          stat: `₹${(cacVal / Math.max(0.5, mMod)).toFixed(0)} CAC`,
+          stat: `${new Intl.NumberFormat(reportingCurrency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: reportingCurrency || "INR", maximumFractionDigits: 0 }).format(cacVal / Math.max(0.5, mMod))} CAC`,
           tag: mMod > 1 ? `+${((mMod - 1) * 100).toFixed(0)}% Spend` : "Acquisition",
         },
         {

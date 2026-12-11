@@ -63,7 +63,9 @@ export default function TwinIqCompanion({
       setIsSpeaking(false);
       return;
     }
-    const cleanSpeech = text.replace(/[*_~`#]/g, "").replace(/₹/g, "Rupees ");
+    const rc = business?.reportingCurrency || "INR";
+    const speechWord = { INR: "Rupees ", USD: "Dollars ", EUR: "Euros ", GBP: "Pounds ", JPY: "Yen " }[rc] || `${rc} `;
+    const cleanSpeech = text.replace(/[*_~`#]/g, "").replace(/[₹$€£¥]/g, speechWord);
     const utterance = new SpeechSynthesisUtterance(cleanSpeech);
     utterance.rate = 1.0;
     utterance.pitch = 1.05;
@@ -191,11 +193,14 @@ export default function TwinIqCompanion({
   const generateAuraReply = (query) => {
     const lower = query.toLowerCase().trim();
     const bizName = business?.businessName || "your enterprise";
+    const rc = business?.reportingCurrency || "INR";
+    const loc = business?.currencyDisplayLocale || null;
     const revVal = dna?.revenue ? Number(dna.revenue) : 2237500;
-    const revStr = `₹${(revVal / 100000).toFixed(2)} Lakhs`;
+    const revStr = new Intl.NumberFormat(loc || (rc === "INR" ? "en-IN" : "en-US"), { style: "currency", currency: rc, notation: "compact", maximumFractionDigits: rc === "JPY" ? 0 : 2 }).format(revVal);
     const margin = dna?.profitMargin ? `${parseFloat(dna.profitMargin).toFixed(1)}%` : "24.3%";
     const ret = dna?.customerRetention ? `${parseFloat(dna.customerRetention).toFixed(1)}%` : "85.2%";
-    const cac = dna?.customerAcquisitionCost ? `₹${Number(dna.customerAcquisitionCost).toLocaleString()}` : "₹850";
+    const cacVal = dna?.customerAcquisitionCost ? Number(dna.customerAcquisitionCost) : 850;
+    const cac = new Intl.NumberFormat(loc || (rc === "INR" ? "en-IN" : "en-US"), { style: "currency", currency: rc, maximumFractionDigits: 0 }).format(cacVal);
     const risk = dna?.riskLevel ? `${dna.riskLevel}%` : "32%";
     const safety = dashboardData?.riskSafetyBuffer ? `${dashboardData.riskSafetyBuffer}%` : "68%";
     const healthScore = dashboardData?.overallHealthScore != null ? Math.round(dashboardData.overallHealthScore) : 84;

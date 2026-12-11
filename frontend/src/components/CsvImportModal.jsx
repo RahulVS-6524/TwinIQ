@@ -108,17 +108,16 @@ export default function CsvImportModal({ isOpen, onClose, onImportSuccess, busin
     setIsSubmitting(true);
 
     try {
-      // Create a new snapshot from the latest valid row
       const latestRow = parsedRows[parsedRows.length - 1];
       const token = localStorage.getItem("twiniq_token");
 
-      // We call the existing snapshot creation endpoint
-      const response = await fetch(`${API_BASE}/businesses/${businessId}/snapshots`, {
+      const response = await fetch(`${API_BASE}/businesses/${businessId}/snapshots/import`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify(parsedRows),
       });
 
       if (response.ok) {

@@ -29,6 +29,14 @@ public class BusinessRequest {
     @Size(max = 20, message = "Phone number must not exceed 20 characters")
     private String contactPhone;
 
+    private String country;
+    private String primaryOperatingCurrency;
+    private String reportingCurrency;
+    private String supportedCurrencies;
+    private String accountingPolicy;
+    private String fxTranslationMethod;
+    private String currencyDisplayLocale;
+
     public BusinessRequest() {
     }
 
@@ -87,4 +95,19 @@ public class BusinessRequest {
     public void setContactPhone(String contactPhone) {
         this.contactPhone = contactPhone;
     }
+
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
+    public String getPrimaryOperatingCurrency() { return primaryOperatingCurrency; }
+    public void setPrimaryOperatingCurrency(String primaryOperatingCurrency) { this.primaryOperatingCurrency = primaryOperatingCurrency; }
+    public String getReportingCurrency() { return reportingCurrency; }
+    public void setReportingCurrency(String reportingCurrency) { this.reportingCurrency = reportingCurrency; }
+    public String getSupportedCurrencies() { return supportedCurrencies; }
+    public void setSupportedCurrencies(String supportedCurrencies) { this.supportedCurrencies = supportedCurrencies; }
+    public String getAccountingPolicy() { return accountingPolicy; }
+    public void setAccountingPolicy(String accountingPolicy) { this.accountingPolicy = accountingPolicy; }
+    public String getFxTranslationMethod() { return fxTranslationMethod; }
+    public void setFxTranslationMethod(String fxTranslationMethod) { this.fxTranslationMethod = fxTranslationMethod; }
+    public String getCurrencyDisplayLocale() { return currencyDisplayLocale; }
+    public void setCurrencyDisplayLocale(String currencyDisplayLocale) { this.currencyDisplayLocale = currencyDisplayLocale; }
 }

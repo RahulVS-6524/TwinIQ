@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { API_BASE } from "../config/api";
 import {
   ForecastIcon,
   SparklesIcon,
@@ -19,12 +20,13 @@ function getSplinePath(points, getX, getY) {
     const p0 = points[Math.max(i - 1, 0)];
     const p1 = points[i];
     const p2 = points[i + 1];
-    const p3 = points[Math.min(i + 2, points.length - 1)];
+    const p3 = Math.min(i + 2, points.length - 1);
+    const p3pt = points[p3];
 
     const cp1x = getX(p1) + (getX(p2) - getX(p0)) / 6;
     const cp1y = getY(p1) + (getY(p2) - getY(p0)) / 6;
-    const cp2x = getX(p2) - (getX(p3) - getX(p1)) / 6;
-    const cp2y = getY(p2) - (getY(p3) - getY(p1)) / 6;
+    const cp2x = getX(p2) - (getX(p3pt) - getX(p1)) / 6;
+    const cp2y = getY(p2) - (getY(p3pt) - getY(p1)) / 6;
 
     d.push(`C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${getX(p2)} ${getY(p2)}`);
   }
@@ -58,8 +60,41 @@ export default function ForecastView({
   // Dynamic sensitivity levers
   const [customGrowthRate, setCustomGrowthRate] = useState(null);
   const [customVolatility, setCustomVolatility] = useState(null);
+  const [mlForecast, setMlForecast] = useState(null);
 
   const svgRef = useRef(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("twiniq_token");
+    const bId = business?.id;
+    if (!token || !bId || forecastModel !== "neural" || customGrowthRate !== null || customVolatility !== null) {
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/businesses/${bId}/ml/forecast`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ metric: metricKey, horizon_days: horizon }),
+        });
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          if (data?.points?.length > 1) {
+            setMlForecast(data);
+          }
+        }
+      } catch (e) {
+        // Fallback smoothly
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [business?.id, metricKey, horizon, forecastModel, customGrowthRate, customVolatility, dna?.lastUpdated]);
 
   // Baseline metrics from live DNA
   const metricsConfig = useMemo(() => {
@@ -67,6 +102,8 @@ export default function ForecastView({
     const rawMargin = parseFloat(dna?.profitMargin) || 22.5;
     const rawRet = parseFloat(dna?.customerRetention) || 82.0;
     const rawCac = parseFloat(dna?.customerAcquisitionCost) || 1250;
+
+    const activeCurrSym = ({ INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "د.إ", CAD: "C$", AUD: "A$", SGD: "S$", JPY: "¥", SAR: "﷼" })[business?.reportingCurrency || "INR"] || (business?.reportingCurrency || "INR");
 
     return {
       revenue: {
@@ -77,7 +114,7 @@ export default function ForecastView({
         defaultVolatility: 0.045,
         favorableHigh: true,
         description: "Projected gross billing trajectory modeled from live customer cohort expansion.",
-        unitSymbol: "₹",
+        unitSymbol: activeCurrSym,
       },
       profitMargin: {
         name: "Profit Margin",
@@ -107,10 +144,10 @@ export default function ForecastView({
         defaultVolatility: 0.032,
         favorableHigh: false,
         description: "Blended paid marketing efficiency and referral CAC compression corridor.",
-        unitSymbol: "₹",
+        unitSymbol: activeCurrSym,
       },
     };
-  }, [dna]);
+  }, [dna, business?.reportingCurrency]);
 
   const currentConfig = metricsConfig[metricKey];
 
@@ -151,6 +188,28 @@ export default function ForecastView({
 
   // Forward projection curve points
   const forwardPoints = useMemo(() => {
+    if (
+      forecastModel === "neural" &&
+      customGrowthRate === null &&
+      customVolatility === null &&
+      mlForecast?.metric === metricKey &&
+      mlForecast?.horizon_days === horizon &&
+      Array.isArray(mlForecast?.points) &&
+      mlForecast.points.length > 1
+    ) {
+      return mlForecast.points.map((pt, idx) => ({
+        isHistorical: false,
+        day: pt.day,
+        label: pt.label,
+        subLabel: idx === 0 ? `ML Live (${mlForecast.model_version})` : `Day ${pt.day}`,
+        expected: pt.expected,
+        bull: pt.bull,
+        bear: pt.bear,
+        upper: pt.upper,
+        lower: pt.lower,
+      }));
+    }
+
     const base = currentConfig.baseVal;
     const stepCount = horizon <= 30 ? 6 : horizon <= 90 ? 8 : 12;
     const points = [];
@@ -213,7 +272,7 @@ export default function ForecastView({
     }
 
     return points;
-  }, [currentConfig, horizon, activeRate, activeVol, forecastModel]);
+  }, [currentConfig, horizon, activeRate, activeVol, forecastModel, mlForecast, metricKey, customGrowthRate, customVolatility]);
 
   // Combined timeline points for plotting
   const allTimelinePoints = useMemo(() => {

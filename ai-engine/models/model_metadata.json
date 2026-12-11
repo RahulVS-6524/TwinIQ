@@ -1,0 +1,910 @@
+{
+  "model_version": "TwinML-v2026.12.11-101151",
+  "trained_at": "2026-12-11T10:11:51.703872+00:00",
+  "algorithm": "Multi-Target Ensemble (HistGradientBoosting + RandomForest + Ridge)",
+  "total_records": 948,
+  "source_breakdown": {
+    "superstore_orders": 587,
+    "advertising_spend": 297,
+    "telco_churn": 58,
+    "postgres_actual_outcomes": 6
+  },
+  "custom_csv_files": [],
+  "closed_loop_db_records": 6,
+  "targets": {
+    "target_revenue_change_pct": {
+      "r2": 0.8594,
+      "rmse": 18.3632,
+      "mae": 12.5105,
+      "residual_std": 18.186,
+      "train_samples": 758,
+      "test_samples": 190
+    },
+    "target_margin_delta_pts": {
+      "r2": 0.618,
+      "rmse": 7.1,
+      "mae": 4.9042,
+      "residual_std": 7.0743,
+      "train_samples": 758,
+      "test_samples": 190
+    },
+    "target_retention_delta_pts": {
+      "r2": 0.3792,
+      "rmse": 3.7955,
+      "mae": 2.1271,
+      "residual_std": 3.7889,
+      "train_samples": 758,
+      "test_samples": 190
+    },
+    "target_cac_change_pct": {
+      "r2": 0.7576,
+      "rmse": 22.2162,
+      "mae": 15.3323,
+      "residual_std": 22.1862,
+      "train_samples": 758,
+      "test_samples": 190
+    },
+    "target_efficiency_delta_pts": {
+      "r2": 0.7835,
+      "rmse": 3.5917,
+      "mae": 2.6985,
+      "residual_std": 3.5893,
+      "train_samples": 758,
+      "test_samples": 190
+    },
+    "target_risk_delta_pts": {
+      "r2": 0.7577,
+      "rmse": 4.8378,
+      "mae": 3.1616,
+      "residual_std": 4.8369,
+      "train_samples": 758,
+      "test_samples": 190
+    }
+  },
+  "feature_importances_pct": {
+    "demand_change_pct": 41.87,
+    "supplier_cost_change_pct": 39.81,
+    "demand_x_eff": 6.26,
+    "log_baseline_revenue": 3.97,
+    "baseline_profit_margin": 3.17,
+    "margin_pressure": 1.32,
+    "price_x_retention": 1.2,
+    "baseline_efficiency": 1.11,
+    "baseline_cac": 0.7,
+    "baseline_customer_retention": 0.29,
+    "industry": 0.15,
+    "baseline_risk": 0.1,
+    "price_change_pct": 0.08,
+    "marketing_spend_change_pct": 0.0,
+    "mkt_x_cac": 0.0
+  },
+  "dataset_registry": {
+    "generated_at": "2026-12-11T10:08:26.965151+00:00",
+    "total_training_records": 942,
+    "processed_csv": "C:\\Users\\RAHUL V S\\Documents\\TwinIQ\\ai-engine\\data\\processed\\real_world_training_records.csv",
+    "sources": {
+      "superstore_orders": {
+        "name": "Superstore Commercial B2B/B2C Orders",
+        "url": "https://raw.githubusercontent.com/leonism/sample-superstore/master/data/superstore.csv",
+        "filename": "superstore.csv",
+        "domain": "Retail & Wholesale Commerce",
+        "description": "Real-world commercial order ledger (Sales, Profit, Quantity, Discount, Segment, Category, Region).",
+        "raw_status": {
+          "status": "cached",
+          "path": "C:\\Users\\RAHUL V S\\Documents\\TwinIQ\\ai-engine\\data\\raw\\superstore.csv",
+          "bytes": 2304566
+        },
+        "extracted_records": 587
+      },
+      "telco_churn": {
+        "name": "IBM Telco Subscription & Churn Records",
+        "url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+        "filename": "telco_churn.csv",
+        "domain": "Subscription & SaaS Retention",
+        "description": "Real customer subscription cohorts with tenure, monthly pricing charges, contract type, and observed churn.",
+        "raw_status": {
+          "status": "cached",
+          "path": "C:\\Users\\RAHUL V S\\Documents\\TwinIQ\\ai-engine\\data\\raw\\telco_churn.csv",
+          "bytes": 970457
+        },
+        "extracted_records": 58
+      },
+      "advertising_spend": {
+        "name": "Multi-Channel Advertising Spend vs Sales",
+        "url": "https://raw.githubusercontent.com/ybifoundation/Dataset/main/Advertising.csv",
+        "filename": "advertising.csv",
+        "domain": "Marketing Attribution & CAC",
+        "description": "Empirical marketing spend allocation across channels paired with observed sales revenue.",
+        "raw_status": {
+          "status": "cached",
+          "path": "C:\\Users\\RAHUL V S\\Documents\\TwinIQ\\ai-engine\\data\\raw\\advertising.csv",
+          "bytes": 4062
+        },
+        "extracted_records": 297
+      },
+      "sp500_financials": {
+        "name": "S&P 500 Corporate Financials",
+        "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies-financials/main/data/constituents-financials.csv",
+        "filename": "sp500_financials.csv",
+        "domain": "Enterprise Financial Benchmarks",
+        "description": "Public enterprise fundamentals (Market Cap, EBITDA, Price/Sales, Sector volatility).",
+        "raw_status": {
+          "status": "cached",
+          "path": "C:\\Users\\RAHUL V S\\Documents\\TwinIQ\\ai-engine\\data\\raw\\sp500_financials.csv",
+          "bytes": 157511
+        },
+        "sectors_indexed": 128
+      }
+    },
+    "sp500_sector_benchmarks": {
+      "Advertising": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Aerospace & Defense": {
+        "company_count": 13,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Agricultural & Farm Machinery": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Agricultural Products & Services": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Air Freight & Logistics": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Apparel Retail": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Apparel, Accessories & Luxury Goods": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Application Software": {
+        "company_count": 15,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Asset Management & Custody Banks": {
+        "company_count": 12,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Automobile Manufacturers": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Automotive Parts & Equipment": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Automotive Retail": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Biotechnology": {
+        "company_count": 8,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Broadcasting": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Broadline Retail": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Building Products": {
+        "company_count": 7,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Cable & Satellite": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Cargo Ground Transportation": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Casinos & Gaming": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Commercial & Residential Mortgage Finance": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Commodity Chemicals": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Communications Equipment": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Computer & Electronics Retail": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Construction & Engineering": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Construction Machinery & Heavy Transportation Equipment": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Construction Materials": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Consumer Electronics": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Consumer Finance": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Consumer Staples Merchandise Retail": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Copper": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Data Center REITs": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Data Processing & Outsourced Services": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Distillers & Vintners": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Distributors": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Diversified Banks": {
+        "company_count": 7,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Diversified Support Services": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Electric Utilities": {
+        "company_count": 15,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Electrical Components & Equipment": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Electronic Components": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Electronic Equipment & Instruments": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Electronic Manufacturing Services": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Environmental & Facilities Services": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Fertilizers & Agricultural Chemicals": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Financial Exchanges & Data": {
+        "company_count": 9,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Food Distributors": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Food Retail": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Footwear": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Gas Utilities": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Gold": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Distributors": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Equipment": {
+        "company_count": 16,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Facilities": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care REITs": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Services": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Supplies": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Health Care Technology": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Heavy Electrical Equipment": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Home Improvement Retail": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Homebuilding": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Homefurnishing Retail": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Hotel & Resort REITs": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Hotels, Resorts & Cruise Lines": {
+        "company_count": 8,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Household Appliances": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Household Products": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Human Resource & Employment Services": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "IT Consulting & Other Services": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Independent Power Producers & Energy Traders": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Industrial Conglomerates": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Industrial Gases": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Industrial Machinery & Supplies & Components": {
+        "company_count": 14,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Industrial REITs": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Insurance Brokers": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Integrated Oil & Gas": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Integrated Telecommunication Services": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Interactive Home Entertainment": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Interactive Media & Services": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Internet Services & Infrastructure": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Investment Banking & Brokerage": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Leisure Products": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Life & Health Insurance": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Life Sciences Tools & Services": {
+        "company_count": 8,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Managed Health Care": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Metal, Glass & Plastic Containers": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Movies & Entertainment": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Multi-Family Residential REITs": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Multi-Sector Holdings": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Multi-Utilities": {
+        "company_count": 12,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Multi-line Insurance": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Office REITs": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Oil & Gas Equipment & Services": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Oil & Gas Exploration & Production": {
+        "company_count": 9,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Oil & Gas Refining & Marketing": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Oil & Gas Storage & Transportation": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Other Specialized REITs": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Other Specialty Retail": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Packaged Foods & Meats": {
+        "company_count": 8,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Paper & Plastic Packaging Products & Materials": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Passenger Airlines": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Passenger Ground Transportation": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Personal Care Products": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Pharmaceuticals": {
+        "company_count": 7,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Property & Casualty Insurance": {
+        "company_count": 8,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Publishing": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Rail Transportation": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Real Estate Services": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Regional Banks": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Reinsurance": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Research & Consulting Services": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Restaurants": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Retail REITs": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Self-Storage REITs": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Semiconductor Materials & Equipment": {
+        "company_count": 5,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Semiconductors": {
+        "company_count": 15,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Single-Family Residential REITs": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Soft Drinks & Non-alcoholic Beverages": {
+        "company_count": 4,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Specialized Consumer Services": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Specialty Chemicals": {
+        "company_count": 6,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Steel": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Systems Software": {
+        "company_count": 7,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Technology Distributors": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Technology Hardware, Storage & Peripherals": {
+        "company_count": 10,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Telecom Tower REITs": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Timber REITs": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Tobacco": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Trading Companies & Distributors": {
+        "company_count": 3,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Transaction & Payment Processing Services": {
+        "company_count": 9,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Water Utilities": {
+        "company_count": 1,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      },
+      "Wireless Telecommunication Services": {
+        "company_count": 2,
+        "median_price_to_sales": 2.5,
+        "median_ebitda_b": 1.0,
+        "median_market_cap_b": 20.0
+      }
+    }
+  }
+}

@@ -361,6 +361,7 @@ export default function StoryExperience({
             {activeScene === 4 && (
               <div className="scene-card-container">
                 <WhatIfSimulator
+                  businessId={business?.id || 1}
                   dna={dna}
                   onExploreFuture={() => goToScene(5)}
                 />

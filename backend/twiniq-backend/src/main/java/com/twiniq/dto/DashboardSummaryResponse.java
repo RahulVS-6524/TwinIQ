@@ -11,6 +11,9 @@ public class DashboardSummaryResponse {
     private String businessCode;
     private String industry;
     private String location;
+    private String country;
+    private String primaryOperatingCurrency;
+    private String reportingCurrency;
 
     // Overall Health Index
     private BigDecimal overallHealthScore;
@@ -153,6 +156,15 @@ public class DashboardSummaryResponse {
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
+
+    public String getPrimaryOperatingCurrency() { return primaryOperatingCurrency; }
+    public void setPrimaryOperatingCurrency(String primaryOperatingCurrency) { this.primaryOperatingCurrency = primaryOperatingCurrency; }
+
+    public String getReportingCurrency() { return reportingCurrency; }
+    public void setReportingCurrency(String reportingCurrency) { this.reportingCurrency = reportingCurrency; }
 
     public BigDecimal getOverallHealthScore() { return overallHealthScore; }
     public void setOverallHealthScore(BigDecimal overallHealthScore) { this.overallHealthScore = overallHealthScore; }

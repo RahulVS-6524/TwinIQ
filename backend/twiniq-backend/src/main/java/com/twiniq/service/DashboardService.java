@@ -60,6 +60,12 @@ public class DashboardService {
         response.setBusinessCode(business.getBusinessCode());
         response.setIndustry(business.getIndustry() != null ? business.getIndustry() : "General Enterprise");
         response.setLocation(business.getLocation() != null ? business.getLocation() : "Domestic");
+        response.setCountry(business.getCountry() != null ? business.getCountry() : "India");
+        String opCurrency = CurrencyFormatUtil.resolveCode(business.getPrimaryOperatingCurrency());
+        String repCurrency = CurrencyFormatUtil.resolveCode(
+                business.getReportingCurrency() != null ? business.getReportingCurrency() : opCurrency);
+        response.setPrimaryOperatingCurrency(opCurrency);
+        response.setReportingCurrency(repCurrency);
 
         BusinessDNA dna = businessDNARepository.findByBusiness_Id(businessId).orElse(null);
         List<TwinSnapshot> snapshots = twinSnapshotRepository.findByBusiness_IdOrderBySnapshotTimeDesc(businessId);
@@ -107,15 +113,15 @@ public class DashboardService {
         BigDecimal curCashFlow = curProfit.multiply(BigDecimal.valueOf(0.85)).setScale(2, RoundingMode.HALF_UP);
         BigDecimal prevCashFlow = prevProfit.multiply(BigDecimal.valueOf(0.85)).setScale(2, RoundingMode.HALF_UP);
 
-        // Build 8 Executive KPI Cards
+        // Build 8 Executive KPI Cards using dynamic reporting currency
         List<KpiCard> kpiCards = new ArrayList<>();
-        kpiCards.add(buildKpi("REVENUE", "Total Revenue", curRev, prevRev, true, "INR"));
-        kpiCards.add(buildKpi("EXPENSES", "Operating Expenses", curExpenses, prevExpenses, false, "INR"));
-        kpiCards.add(buildKpi("PROFIT", "Net Operating Profit", curProfit, prevProfit, true, "INR"));
+        kpiCards.add(buildKpi("REVENUE", "Total Revenue", curRev, prevRev, true, repCurrency));
+        kpiCards.add(buildKpi("EXPENSES", "Operating Expenses", curExpenses, prevExpenses, false, repCurrency));
+        kpiCards.add(buildKpi("PROFIT", "Net Operating Profit", curProfit, prevProfit, true, repCurrency));
         kpiCards.add(buildKpi("MARGIN", "Net Profit Margin", curMargin, prevMargin, true, "PERCENT"));
-        kpiCards.add(buildKpi("CASH_FLOW", "Operating Cash Flow", curCashFlow, prevCashFlow, true, "INR"));
+        kpiCards.add(buildKpi("CASH_FLOW", "Operating Cash Flow", curCashFlow, prevCashFlow, true, repCurrency));
         kpiCards.add(buildKpi("RETENTION", "Customer Retention", curRetention, prevRetention, true, "PERCENT"));
-        kpiCards.add(buildKpi("CAC", "Customer Acquisition Cost", curCac, prevCac, false, "INR"));
+        kpiCards.add(buildKpi("CAC", "Customer Acquisition Cost", curCac, prevCac, false, repCurrency));
         kpiCards.add(buildKpi("RISK", "Enterprise Risk Level", curRisk, prevRisk, false, "PERCENT"));
         response.setKpis(kpiCards);
 

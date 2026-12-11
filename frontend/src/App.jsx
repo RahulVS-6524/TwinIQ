@@ -50,6 +50,7 @@ import {
   TargetIcon,
   SpeakerIcon,
   BrainIcon,
+  MarketIcon,
 } from "./Icons";
 import { API_BASE } from "./config/api";
 

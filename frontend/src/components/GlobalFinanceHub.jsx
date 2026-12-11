@@ -35,6 +35,8 @@ export default function GlobalFinanceHub({
   businessId,
   business,
   currentUser,
+  token,
+  authFetch,
   onBusinessConfigUpdated,
   flashMessage,
 }) {
@@ -161,18 +163,26 @@ export default function GlobalFinanceHub({
     }
   }, [business]);
 
-  const authHeaders = () => {
-    const token = localStorage.getItem("twiniq_token");
-    return {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-  };
+  const apiFetch = useCallback(
+    async (url, options = {}) => {
+      const tok = token || localStorage.getItem("twiniq_token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+        ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+      };
+      if (authFetch) {
+        return authFetch(url, { ...options, headers });
+      }
+      return fetch(url, { ...options, headers });
+    },
+    [authFetch, token]
+  );
 
   const fetchAllGlobalData = useCallback(async () => {
     if (!businessId) return;
-    const token = localStorage.getItem("twiniq_token");
-    if (!token) return;
+    const activeToken = token || localStorage.getItem("twiniq_token");
+    if (!activeToken && !authFetch) return;
     setLoading(true);
     setFxError(null);
     try {
@@ -187,21 +197,28 @@ export default function GlobalFinanceHub({
         repRes,
         convListRes,
       ] = await Promise.all([
-        fetch(`${API_BASE}/currencies`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/global-revenue${qCurr}`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/transactions`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/global-targets`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/fx-exposures`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/fx-risk`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/businesses/${businessId}/global-reports`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/fx/conversions?businessId=${businessId}`, { headers: authHeaders() }),
+        apiFetch(`${API_BASE}/currencies`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/global-revenue${qCurr}`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/transactions`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/global-targets`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/fx-exposures`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/fx-risk`),
+        apiFetch(`${API_BASE}/businesses/${businessId}/global-reports`),
+        apiFetch(`${API_BASE}/fx/conversions?businessId=${businessId}`),
       ]);
 
       if (currRes.ok) {
         const list = await currRes.json();
         if (Array.isArray(list) && list.length > 0) setCurrencies(list);
       }
-      if (dashRes.ok) setDashboard(await dashRes.json());
+      if (dashRes.ok) {
+        setDashboard(await dashRes.json());
+      } else if (dashRes.status === 403) {
+        setFxError(`Business #${businessId} requires tenant access or Admin login to view private ledger data.`);
+      } else if (!dashRes.ok) {
+        const err = await dashRes.json().catch(() => ({}));
+        setFxError(err.error || err.message || `Global Revenue returned HTTP ${dashRes.status}`);
+      }
       if (txRes.ok) setTransactions(await txRes.json());
       if (tgtRes.ok) setTargets(await tgtRes.json());
       if (expRes.ok) setExposures(await expRes.json());
@@ -213,23 +230,23 @@ export default function GlobalFinanceHub({
     } finally {
       setLoading(false);
     }
-  }, [businessId, overrideDashCurrency]);
+  }, [businessId, overrideDashCurrency, token, authFetch, apiFetch]);
 
   const fetchRateMatrix = useCallback(async (baseCode) => {
-    const token = localStorage.getItem("twiniq_token");
-    if (!token) return;
+    const activeToken = token || localStorage.getItem("twiniq_token");
+    if (!activeToken && !authFetch) return;
     try {
-      const res = await fetch(`${API_BASE}/fx/rates?base=${baseCode}`, { headers: authHeaders() });
+      const res = await apiFetch(`${API_BASE}/fx/rates?base=${baseCode}`);
       if (res.ok) {
         setRateMatrix(await res.json());
       } else {
         const err = await res.json().catch(() => ({}));
-        setFxError(err.error || "Live exchange rate matrix temporarily unavailable.");
+        setFxError(err.error || err.message || "Live exchange rate matrix temporarily unavailable.");
       }
     } catch (e) {
       setFxError("FX provider unreachable: " + e.message);
     }
-  }, []);
+  }, [token, authFetch, apiFetch]);
 
   useEffect(() => {
     fetchAllGlobalData();
@@ -250,9 +267,8 @@ export default function GlobalFinanceHub({
   const handleSaveConfig = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/currency-config`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/currency-config`, {
       method: "PUT",
-      headers: authHeaders(),
       body: JSON.stringify(configForm),
     });
     if (res.ok) {
@@ -262,16 +278,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Failed to update currency config");
+      setFxError(err.error || err.message || "Failed to update currency config");
     }
   };
 
   const handleRecordTx = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/transactions`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/transactions`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify(txForm),
     });
     if (res.ok) {
@@ -279,15 +294,14 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "FX conversion or transaction creation failed.");
+      setFxError(err.error || err.message || "FX conversion or transaction creation failed.");
     }
   };
 
   const handleSettleTx = async (txId) => {
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/transactions/${txId}/settle`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/transactions/${txId}/settle`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify({ settlementDate: new Date().toISOString().slice(0, 10) }),
     });
     if (res.ok) {
@@ -295,16 +309,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Settlement FX rate lookup failed.");
+      setFxError(err.error || err.message || "Settlement FX rate lookup failed.");
     }
   };
 
   const handleConvert = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/fx/convert`, {
+    const res = await apiFetch(`${API_BASE}/fx/convert`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify({
         amount: convForm.amount,
         from: convForm.from,
@@ -318,16 +331,15 @@ export default function GlobalFinanceHub({
       setConvResult(data);
       fetchAllGlobalData();
     } else {
-      setFxError(data.error || "Exchange rate unavailable for selected pair/date.");
+      setFxError(data.error || data.message || "Exchange rate unavailable for selected pair/date.");
     }
   };
 
   const handleRecordMarket = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/global-revenue`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/global-revenue`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify({
         ...marketForm,
         customerCount: Number(marketForm.customerCount || 0),
@@ -338,16 +350,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Failed to record market revenue.");
+      setFxError(err.error || err.message || "Failed to record market revenue.");
     }
   };
 
   const handleCreateTarget = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/global-targets`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/global-targets`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify(targetForm),
     });
     if (res.ok) {
@@ -355,16 +366,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Failed to create global revenue target.");
+      setFxError(err.error || err.message || "Failed to create global revenue target.");
     }
   };
 
   const handleCreateExposure = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/fx-exposures`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/fx-exposures`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify(expForm),
     });
     if (res.ok) {
@@ -372,16 +382,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Failed to register FX exposure.");
+      setFxError(err.error || err.message || "Failed to register FX exposure.");
     }
   };
 
   const handleSimulateRisk = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/businesses/${businessId}/fx-risk/simulate`, {
+    const res = await apiFetch(`${API_BASE}/businesses/${businessId}/fx-risk/simulate`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify(riskForm),
     });
     if (res.ok) {
@@ -389,16 +398,15 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "FX risk simulation unavailable.");
+      setFxError(err.error || err.message || "FX risk simulation unavailable.");
     }
   };
 
   const handleManualOverride = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/fx/override`, {
+    const res = await apiFetch(`${API_BASE}/fx/override`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify(overrideForm),
     });
     const data = await res.json().catch(() => ({}));
@@ -406,16 +414,15 @@ export default function GlobalFinanceHub({
       flashMessage?.(`Manual FX override saved & audited: ${overrideForm.baseCurrency}/${overrideForm.targetCurrency}`);
       fetchRateMatrix(matrixBase);
     } else {
-      setFxError(data.error || "Admin privilege required for manual FX override.");
+      setFxError(data.error || data.message || "Admin privilege required for manual FX override.");
     }
   };
 
   const handleAddCurrency = async (e) => {
     e.preventDefault();
     setFxError(null);
-    const res = await fetch(`${API_BASE}/currencies`, {
+    const res = await apiFetch(`${API_BASE}/currencies`, {
       method: "POST",
-      headers: authHeaders(),
       body: JSON.stringify({
         ...newCurrencyForm,
         code: newCurrencyForm.code.trim().toUpperCase(),
@@ -428,7 +435,7 @@ export default function GlobalFinanceHub({
       fetchAllGlobalData();
     } else {
       const err = await res.json().catch(() => ({}));
-      setFxError(err.error || "Failed to add currency (Admin role required).");
+      setFxError(err.error || err.message || "Failed to add currency (Admin role required).");
     }
   };
 

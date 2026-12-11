@@ -1980,6 +1980,8 @@ export default function App() {
               businessId={selectedBusinessId}
               business={business}
               currentUser={currentUser}
+              token={token}
+              authFetch={authFetch}
               onBusinessConfigUpdated={(updated) => {
                 setBusiness(updated);
                 setBusinesses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
